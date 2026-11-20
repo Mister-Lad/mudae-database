@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Up for grabs — Mudae Submissions</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1e1f22">
+  <meta name="apple-mobile-web-app-title" content="Mudae">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" href="index.html">&lsaquo; Home</a>
+      <a class="btn btn-small" href="add-ufg.html" style="margin-left:auto;">+ Add characters</a>
+    </div>
+    <h1>Up for grabs</h1>
+    <p style="color:var(--muted);margin:8px 0 18px;">
+      Characters available to grab, organized by series. Click a series to see its characters.</p>
+
+    <input type="text" id="ufgSearch" class="search-box"
+           placeholder="🔍 Search series…" autocomplete="off">
+
+    <div class="count-line" id="ufgSeriesCount"></div>
+    <div id="ufgSeriesList"></div>
+  </div>
+
+  <script src="js/data.js?v=2"></script>
+  <script src="js/store.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
+</body>
+</html>

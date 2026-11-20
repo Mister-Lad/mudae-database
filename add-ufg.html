@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add up-for-grabs characters — Mudae Submissions</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1e1f22">
+  <meta name="apple-mobile-web-app-title" content="Mudae">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" href="ufgs.html">&lsaquo; Series</a>
+    </div>
+    <h1>Add characters</h1>
+    <p style="color:var(--muted);margin:8px 0 20px;">
+      Paste one or more character forms. Each one is filed under its own
+      <code>Series:</code> line.</p>
+
+    <form id="addUfgForm" class="form" autocomplete="off" style="max-width:720px;">
+      <div class="field-group">
+        <label for="ufgSeriesOverride">Bundle <span class="optional">(optional — files every form under this group)</span></label>
+        <input type="text" id="ufgSeriesOverride"
+               placeholder="Leave empty to file each form under its own Series. Fill to bundle, e.g. Hollow Knight Series">
+      </div>
+
+      <details class="help">
+        <summary>Expected format (paste as many back-to-back as you like)</summary>
+        <pre>Name: Tatiana Slozhno
+Gender: Female
+Type: Animanga
+Series: Spies Are Forever
+https://cdn.imgchest.com/files/xxxx.png
+Source: &lt;https://...&gt; official merch poster
+Note: (optional line, can be omitted)</pre>
+        <p class="hint">Each form starts with <code>Name:</code> (or <code>Wip: name</code>
+        for a placeholder) and must include a <code>Series:</code> line — that decides
+        which series it goes to. Set the "on website" / "species" flags afterward on the
+        series page.</p>
+      </details>
+
+      <div class="field-group">
+        <label for="ufgPaste">Character forms</label>
+        <textarea id="ufgPaste" rows="18" required
+          placeholder="Paste one or more forms here, one after another."></textarea>
+      </div>
+
+      <p id="formError" class="form-error"></p>
+      <div class="btn-row">
+        <button type="submit" class="btn">Add characters</button>
+        <a class="back" href="ufgs.html">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <script src="js/data.js?v=2"></script>
+  <script src="js/store.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
+</body>
+</html>

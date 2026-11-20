@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit submission — Mudae Submissions</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1e1f22">
+  <meta name="apple-mobile-web-app-title" content="Mudae">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" id="backToUser" href="users.html">&lsaquo; Back to user</a>
+    </div>
+    <h1>Edit submission</h1>
+    <p style="color:var(--muted);margin:8px 0 20px;">
+      For <strong id="forUser" style="color:var(--text);"></strong>
+      &middot; edit either form. Leave a box empty to remove that character.</p>
+
+    <form id="editSubmissionForm" class="form" autocomplete="off">
+      <div class="field-group" style="max-width:420px;">
+        <label for="subDate">Event date</label>
+        <div class="date-row">
+          <select id="subDate"></select>
+          <button type="button" class="btn btn-small btn-secondary" id="newEvent">+ New event</button>
+        </div>
+      </div>
+
+      <details class="help">
+        <summary>Expected format (one of these per box)</summary>
+        <pre>Name: Tatiana Slozhno
+Gender: Female
+Type: Animanga
+Series: Spies Are Forever
+https://cdn.imgchest.com/files/xxxx.png
+Source: &lt;https://...&gt; official merch poster
+Note: (optional line, can be omitted)</pre>
+        <p class="hint">Not ready yet? Just type <code>Wip: character name</code> in a box
+        to save a placeholder you can fill in later.</p>
+      </details>
+
+      <div class="char-forms">
+        <fieldset>
+          <legend>Character 1</legend>
+          <div class="field-group">
+            <label for="c1paste">Form</label>
+            <textarea id="c1paste" rows="12"
+              placeholder="Empty — paste a character form to add one."></textarea>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Character 2</legend>
+          <div class="field-group">
+            <label for="c2paste">Form</label>
+            <textarea id="c2paste" rows="12"
+              placeholder="Empty — paste a character form to add one."></textarea>
+          </div>
+        </fieldset>
+      </div>
+
+      <p id="formError" class="form-error"></p>
+      <div class="btn-row">
+        <button type="submit" class="btn">Save changes</button>
+        <a class="back" id="backToUser2" href="users.html">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <script src="js/data.js?v=2"></script>
+  <script src="js/store.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
+</body>
+</html>

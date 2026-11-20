@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add user — Mudae Submissions</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1e1f22">
+  <meta name="apple-mobile-web-app-title" content="Mudae">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" href="index.html">&lsaquo; Home</a>
+    </div>
+    <h1>Add user</h1>
+
+    <form id="addUserForm" class="form" autocomplete="off" style="max-width:480px;margin-top:20px;">
+      <div class="field-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" required placeholder="e.g. katy07329">
+      </div>
+      <div class="field-group">
+        <label for="type">Type</label>
+        <select id="type">
+          <option value="helper" selected>helper</option>
+          <option value="alt">alt</option>
+          <option value="main">main</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="status">Status</label>
+        <select id="status">
+          <option value="last-time-only">Last time only</option>
+          <option value="in-dialogue">In dialogue</option>
+          <option value="agreed-server">Agreed to help — server</option>
+          <option value="not-joined">Hasn't joined</option>
+          <option value="not-responding">Not responding</option>
+          <option value="agreed-website">Agreed to help — website</option>
+          <option value="placeholder">Sent placeholder</option>
+          <option value="characters-decided-no-forms">Characters decided - no forms</option>
+          <option value="characters-decided-unsent">Characters decided - unsent</option>
+          <option value="characters-decided-sent">Characters decided - sent</option>
+          <option value="added">Added both characters</option>
+        </select>
+      </div>
+      <p id="formError" class="form-error"></p>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-small">Create user</button>
+        <a class="back" href="index.html">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <script src="js/data.js?v=2"></script>
+  <script src="js/store.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
+</body>
+</html>

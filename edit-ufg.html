@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit up-for-grabs character — Mudae Submissions</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1e1f22">
+  <meta name="apple-mobile-web-app-title" content="Mudae">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" id="backToSeries" href="ufgs.html">&lsaquo; Back to series</a>
+    </div>
+    <h1>Edit character</h1>
+
+    <form id="editUfgForm" class="form" autocomplete="off" style="max-width:720px;">
+      <div class="field-group">
+        <label for="ufgPaste">Character form</label>
+        <textarea id="ufgPaste" rows="12" required></textarea>
+      </div>
+
+      <div class="ufg-flags">
+        <label class="checkbox"><input type="checkbox" id="flagWebsite"> On website</label>
+        <label class="checkbox"><input type="checkbox" id="flagSpecies"> Species / class</label>
+        <label class="checkbox"><input type="checkbox" id="flagWeird"> Weird</label>
+        <label class="checkbox"><input type="checkbox" id="flagAwaiting"> Awaiting confirmation</label>
+        <label class="checkbox"><input type="checkbox" id="flagImageless"> Imageless</label>
+      </div>
+
+      <p id="formError" class="form-error"></p>
+      <div class="btn-row">
+        <button type="submit" class="btn">Save changes</button>
+        <a class="back" id="backToSeries2" href="ufgs.html">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <script src="js/data.js?v=2"></script>
+  <script src="js/store.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
+</body>
+</html>

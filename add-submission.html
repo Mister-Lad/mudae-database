@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add submission — Mudae Submissions</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1e1f22">
+  <meta name="apple-mobile-web-app-title" content="Mudae">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" id="backToUser" href="users.html">&lsaquo; Back to user</a>
+    </div>
+    <h1>Add submission</h1>
+    <p style="color:var(--muted);margin:8px 0 20px;">
+      For <strong id="forUser" style="color:var(--text);"></strong>
+      &middot; paste both character forms below. Leave both empty to create an
+      empty submission.</p>
+
+    <form id="addSubmissionForm" class="form" autocomplete="off">
+      <details class="help">
+        <summary>Expected format (paste one of these into each box)</summary>
+        <pre>Name: Tatiana Slozhno
+Gender: Female
+Type: Animanga
+Series: Spies Are Forever
+https://cdn.imgchest.com/files/xxxx.png
+Source: &lt;https://...&gt; official merch poster
+Note: (optional line, can be omitted)</pre>
+        <p class="hint">Not ready yet? Just type <code>Wip: character name</code> in a box
+        to save a placeholder you can fill in later.</p>
+      </details>
+
+      <div class="char-forms">
+        <fieldset>
+          <legend>Character 1</legend>
+          <div class="field-group">
+            <label for="c1paste">Paste form</label>
+            <textarea id="c1paste" rows="12"
+              placeholder="Name: ...&#10;Gender: ...&#10;Type: ...&#10;Series: ...&#10;https://...&#10;Source: ..."></textarea>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Character 2</legend>
+          <div class="field-group">
+            <label for="c2paste">Paste form</label>
+            <textarea id="c2paste" rows="12"
+              placeholder="Name: ...&#10;Gender: ...&#10;Type: ...&#10;Series: ...&#10;https://...&#10;Source: ..."></textarea>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="or-divider"><span>or</span></div>
+
+      <div class="field-group">
+        <label for="bothPaste">Paste both forms at once</label>
+        <textarea id="bothPaste" rows="16"
+          placeholder="Paste both character forms here, one after the other. Each one starts with 'Name:'."></textarea>
+        <p class="hint">If this box has anything in it, it is used and the two boxes above are ignored.</p>
+      </div>
+
+      <p id="formError" class="form-error"></p>
+      <div class="btn-row">
+        <button type="submit" class="btn">Save submission</button>
+        <a class="back" id="backToUser2" href="users.html">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <script src="js/data.js?v=2"></script>
+  <script src="js/store.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
+</body>
+</html>

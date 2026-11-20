@@ -1,0 +1,12 @@
+# Local backups / temp copies of the real database — NEVER commit (public repo).
+# Your live data lives in the private Gist, not here.
+js/data.backup.js
+*.bak
+*.crswap
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+node_modules/

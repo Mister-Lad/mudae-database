@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add images — Mudae Submissions</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1e1f22">
+  <meta name="apple-mobile-web-app-title" content="Mudae">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" id="altBack" href="ufgs.html">&lsaquo; Back to alt images</a>
+    </div>
+    <h1 id="addAltTitle">Adding images</h1>
+
+    <form id="addAltImagesForm" class="form" autocomplete="off" style="max-width:720px;">
+      <div class="field-group">
+        <label for="altPaste">Image links <span class="optional">(one per line; add a "Source:" line under a link to set its source)</span></label>
+        <textarea id="altPaste" rows="8" required
+          placeholder="https://i.imgur.com/example.png&#10;Source: where it's from (optional)&#10;https://i.imgur.com/another.png"></textarea>
+      </div>
+
+      <p id="formError" class="form-error"></p>
+      <div class="btn-row">
+        <button type="submit" class="btn">Save changes</button>
+        <a class="back" id="altBack2" href="#">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <script src="js/data.js?v=2"></script>
+  <script src="js/store.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
+</body>
+</html>
