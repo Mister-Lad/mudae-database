@@ -27,6 +27,11 @@ const IMAGES_SVG =
   'height="14" rx="2" ry="2"></rect><path d="M7 21h12a2 2 0 0 0 2-2V9"></path>' +
   '<circle cx="8" cy="8" r="1.4"></circle><path d="M3 13l3-3 4 4"></path></svg>';
 
+const COPY_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2">' +
+  '</rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+
 // ---- helpers ------------------------------------------------
 
 function escapeHtml(text) {
@@ -207,11 +212,15 @@ function openForm(message, fields, onSubmit) {
 
 function flashCopied(btn) {
   if (!btn) return;
+  btn.classList.add("copied");
+  clearTimeout(btn._copyTimer);
+  if (btn.querySelector("svg")) {   // icon button: flash a class, keep the icon
+    btn._copyTimer = setTimeout(() => btn.classList.remove("copied"), 900);
+    return;
+  }
   const prev = btn.getAttribute("data-label") || btn.textContent;
   btn.setAttribute("data-label", prev);
   btn.textContent = "Copied!";
-  btn.classList.add("copied");
-  clearTimeout(btn._copyTimer);
   btn._copyTimer = setTimeout(() => { btn.textContent = prev; btn.classList.remove("copied"); }, 1200);
 }
 function copyText(text, btn) {
@@ -1162,9 +1171,9 @@ function altImageCardHtml(a, i, editCls, delCls) {
         <img src="${escapeHtml(a.image)}" alt="image ${i + 1}" loading="lazy"
              onerror="this.parentNode.classList.add('img-broken')"></a>
       <div class="char-body">
-        <p class="field alt-url"><a href="${escapeHtml(a.image)}" target="_blank" rel="noopener">${escapeHtml(a.image)}</a></p>
+        <p class="field alt-url"><a href="${escapeHtml(a.image)}" target="_blank" rel="noopener">${escapeHtml(a.image)}</a><button type="button" class="icon-btn icon-btn-xs copy-text" data-copy="${escapeHtml(a.image)}" title="Copy image link">${COPY_SVG}</button></p>
         ${a.source && a.source.trim()
-          ? `<p class="field"><span class="field-label">Source</span> ${linkifySource(a.source)}</p>` : ""}
+          ? `<p class="field"><span class="field-label">Source</span> ${linkifySource(a.source)}<button type="button" class="icon-btn icon-btn-xs copy-text" data-copy="${escapeHtml(a.source.trim())}" title="Copy image source">${COPY_SVG}</button></p>` : ""}
         <div class="ufg-actions">
           <button type="button" class="icon-btn ${editCls}" data-i="${i}" title="Edit image & source">${EDIT_SVG}</button>
           <button type="button" class="icon-btn ${delCls}" data-i="${i}" title="Delete">${TRASH_SVG}</button>
@@ -1813,7 +1822,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Delegated "Copy form" handler — works on every page and survives re-renders.
   document.addEventListener("click", e => {
-    const btn = e.target.closest(".copy-form");
-    if (btn) copyText(btn.getAttribute("data-form") || "", btn);
+    const formBtn = e.target.closest(".copy-form");
+    if (formBtn) { copyText(formBtn.getAttribute("data-form") || "", formBtn); return; }
+    const textBtn = e.target.closest(".copy-text");
+    if (textBtn) { copyText(textBtn.getAttribute("data-copy") || "", textBtn); return; }
   });
 });

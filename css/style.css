@@ -423,6 +423,10 @@ a.icon-btn:hover { color: var(--accent); background: rgba(88, 101, 242, 0.14); }
 
 /* copy-form feedback */
 .btn.copied { background: #23a55a; border-color: #23a55a; color: #fff; }
+/* tiny inline copy buttons (next to an alt image's link / source) */
+.icon-btn-xs { padding: 2px; margin-left: 6px; vertical-align: middle; }
+.icon-btn-xs svg { width: 14px; height: 14px; }
+.icon-btn.copied { color: #23a55a; background: rgba(35, 165, 90, 0.15); }
 .copy-form { width: 100%; margin-top: 10px; }
 .alt-card .copy-form, .char-card .char-body > .copy-form { margin-top: 10px; }
 
