@@ -19,7 +19,7 @@ const TRASH_SVG =
 
 // App version — bump on each deploy; shown in the data bar and used for
 // cache-busting the script/style links so devices pick up new code.
-const APP_VERSION = "2";
+const APP_VERSION = "3";
 
 const IMAGES_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
@@ -664,7 +664,7 @@ function initUfgsPage() {
 // character — it only hosts a bucket of alt images for characters already in the
 // bot. Clicking it opens that series' alt-images page (keyed by series name).
 function renderSeriesPlaceholderCard(series) {
-  const count = MudaeStore.getSeriesExtras(series).length;
+  const count = MudaeStore.getSeriesExtras(series).length + MudaeStore.getSeriesChars(series).length;
   const back = encodeURIComponent(location.pathname.split("/").pop() + location.search);
   const href = "alt-images.html?series=" + encodeURIComponent(series) + "&back=" + back;
   return `
@@ -1102,10 +1102,31 @@ function altTargetFromParams() {
   if (series) {
     const backVal = params.get("back");
     const backQS = backVal ? "&back=" + encodeURIComponent(backVal) : "";
+    const charParam = params.get("char");
+    if (charParam != null && charParam !== "") {
+      // A name-only character inside this series' "Existing characters" bucket.
+      const ci = parseInt(charParam, 10);
+      const c = MudaeStore.getSeriesChars(series)[ci];
+      if (!c) return { ok: false };
+      return {
+        ok: true,
+        title: "Alt images", subtitle: c.name,
+        addTitle: "Adding images to: " + c.name,
+        back: backVal || ("alt-images.html?series=" + encodeURIComponent(series)),
+        addHref: "add-alt-images.html?series=" + encodeURIComponent(series) + "&char=" + ci + backQS,
+        manageHref: "alt-images.html?series=" + encodeURIComponent(series) + "&char=" + ci + backQS,
+        list: () => MudaeStore.getSeriesCharAlts(series, ci),
+        add: items => MudaeStore.addSeriesCharAlts(series, ci, items),
+        update: (i, img, src) => MudaeStore.updateSeriesCharAlt(series, ci, i, img, src),
+        del: i => MudaeStore.deleteSeriesCharAlt(series, ci, i)
+      };
+    }
+    // Loose images of a series (used by the Add page; the manage page routes to
+    // the "Existing characters" mixed view instead of this adapter).
     return {
       ok: true,
       title: "Alt images", subtitle: "Existing characters · " + series,
-      addTitle: "Adding images to: Existing characters (" + series + ")",
+      addTitle: "Adding loose images to: Existing characters (" + series + ")",
       back: backVal || "ufgs.html",
       addHref: "add-alt-images.html?series=" + encodeURIComponent(series) + backQS,
       manageHref: "alt-images.html?series=" + encodeURIComponent(series) + backQS,
@@ -1133,9 +1154,132 @@ function altTargetFromParams() {
 }
 
 // The manage page: lists each image with edit/delete, plus a button to add more.
+// One image card (used by the flat alt list and the loose section below).
+function altImageCardHtml(a, i, editCls, delCls) {
+  return `
+    <article class="char-card alt-card">
+      <a class="char-image" href="${escapeHtml(a.image)}" target="_blank" rel="noopener">
+        <img src="${escapeHtml(a.image)}" alt="image ${i + 1}" loading="lazy"
+             onerror="this.parentNode.classList.add('img-broken')"></a>
+      <div class="char-body">
+        <p class="field alt-url"><a href="${escapeHtml(a.image)}" target="_blank" rel="noopener">${escapeHtml(a.image)}</a></p>
+        ${a.source && a.source.trim()
+          ? `<p class="field"><span class="field-label">Source</span> ${linkifySource(a.source)}</p>` : ""}
+        <div class="ufg-actions">
+          <button type="button" class="icon-btn ${editCls}" data-i="${i}" title="Edit image & source">${EDIT_SVG}</button>
+          <button type="button" class="icon-btn ${delCls}" data-i="${i}" title="Delete">${TRASH_SVG}</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+// The "Existing characters" page for a series: name-only character cards on top
+// (each owning their own alt images), then loose images (no character) below.
+function renderExistingCharactersPage(series) {
+  const container = document.getElementById("altList");
+  const headerEl = document.getElementById("altHeader");
+  const params = new URLSearchParams(location.search);
+  const backVal = params.get("back");
+  const backQS = backVal ? "&back=" + encodeURIComponent(backVal) : "";
+  const selfBack = encodeURIComponent(location.pathname.split("/").pop() + location.search);
+
+  const backEl = document.getElementById("altBack");
+  if (backEl) backEl.href = backVal || "ufgs.html";
+  const addBtn = document.getElementById("altAddBtn");
+  if (addBtn) { addBtn.textContent = "+ Add loose images"; addBtn.href = "add-alt-images.html?series=" + encodeURIComponent(series) + backQS; }
+
+  document.title = "Existing characters — " + series;
+  const chars = MudaeStore.getSeriesChars(series);
+  const loose = MudaeStore.getSeriesExtras(series);
+
+  if (headerEl) headerEl.innerHTML = `
+    <header class="user-header">
+      <h1>Existing characters</h1>
+      <div class="header-actions">
+        <button type="button" class="btn btn-small" id="ecAddChar">+ Add character</button>
+      </div>
+      <p class="user-summary">${escapeHtml(series)} &middot; ${chars.length} character${chars.length === 1 ? "" : "s"}
+        &middot; ${loose.length} loose image${loose.length === 1 ? "" : "s"}</p>
+    </header>`;
+
+  let html = "";
+  if (chars.length) {
+    html += '<div class="char-grid">' + chars.map((c, ci) => {
+      const first = (c.altImages && c.altImages[0]) ? c.altImages[0].image : "";
+      const n = c.altImages ? c.altImages.length : 0;
+      const img = first
+        ? `<a class="char-image" href="${escapeHtml(first)}" target="_blank" rel="noopener"><img src="${escapeHtml(first)}" alt="${escapeHtml(c.name)}" loading="lazy" onerror="this.parentNode.classList.add('img-broken')"></a>`
+        : `<div class="placeholder-banner">${IMAGES_SVG}</div>`;
+      const href = "alt-images.html?series=" + encodeURIComponent(series) + "&char=" + ci + "&back=" + selfBack;
+      return `
+        <article class="char-card">
+          ${img}
+          <div class="char-body">
+            <h3 class="char-name">${escapeHtml(c.name)}</h3>
+            <div class="ufg-footer">
+              <a class="icon-btn ufg-alt" href="${href}" title="Alt images">${IMAGES_SVG}${n ? `<span class="alt-count">${n}</span>` : ""}</a>
+              <div class="ufg-actions">
+                <button type="button" class="icon-btn ec-rename" data-i="${ci}" title="Edit name">${EDIT_SVG}</button>
+                <button type="button" class="icon-btn ec-del" data-i="${ci}" title="Delete">${TRASH_SVG}</button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+    }).join("") + '</div>';
+  }
+  if (loose.length) {
+    if (chars.length) html += '<h2 class="ec-subhead">Images (no character)</h2>';
+    html += '<div class="char-grid">' + loose.map((a, i) => altImageCardHtml(a, i, "ec-img-edit", "ec-img-del")).join("") + '</div>';
+  }
+  if (!chars.length && !loose.length) {
+    html = '<p class="empty">No characters or images yet. Use "+ Add character" above or "+ Add loose images" below.</p>';
+  }
+  container.innerHTML = html;
+
+  const addChar = document.getElementById("ecAddChar");
+  if (addChar) addChar.addEventListener("click", () =>
+    openPrompt("New character name", "", name => {
+      MudaeStore.addSeriesChar(series, name);   // throws on empty
+      renderExistingCharactersPage(series);
+    }));
+  container.querySelectorAll(".ec-rename").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const ci = parseInt(btn.getAttribute("data-i"), 10);
+      openPrompt("Edit name", chars[ci].name, name => {
+        MudaeStore.renameSeriesChar(series, ci, name);
+        renderExistingCharactersPage(series);
+      });
+    }));
+  container.querySelectorAll(".ec-del").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const ci = parseInt(btn.getAttribute("data-i"), 10);
+      openConfirm(`Delete "${chars[ci].name}" and its alt images? This can't be undone.`,
+        () => { MudaeStore.deleteSeriesChar(series, ci); renderExistingCharactersPage(series); });
+    }));
+  container.querySelectorAll(".ec-img-edit").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const i = parseInt(btn.getAttribute("data-i"), 10);
+      const a = loose[i];
+      openForm("Edit image", [
+        { label: "Image link", value: a.image, placeholder: "https://..." },
+        { label: "Source", value: a.source, placeholder: "(optional)" }
+      ], vals => { MudaeStore.updateSeriesExtra(series, i, vals[0], vals[1]); renderExistingCharactersPage(series); });
+    }));
+  container.querySelectorAll(".ec-img-del").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const i = parseInt(btn.getAttribute("data-i"), 10);
+      openConfirm("Remove this image? This can't be undone.",
+        () => { MudaeStore.deleteSeriesExtra(series, i); renderExistingCharactersPage(series); }, "Remove");
+    }));
+}
+
 function renderAltImagesPage() {
   const container = document.getElementById("altList");
   const headerEl = document.getElementById("altHeader");
+  const p = new URLSearchParams(location.search);
+  const sp = (p.get("series") || "").trim();
+  const cp = p.get("char");
+  if (sp && (cp == null || cp === "")) { renderExistingCharactersPage(sp); return; }
   const t = altTargetFromParams();
 
   if (!t.ok) {
@@ -1163,21 +1307,8 @@ function renderAltImagesPage() {
     return;
   }
 
-  container.innerHTML = '<div class="char-grid">' + alts.map((a, i) => `
-    <article class="char-card alt-card">
-      <a class="char-image" href="${escapeHtml(a.image)}" target="_blank" rel="noopener">
-        <img src="${escapeHtml(a.image)}" alt="image ${i + 1}" loading="lazy"
-             onerror="this.parentNode.classList.add('img-broken')"></a>
-      <div class="char-body">
-        <p class="field alt-url"><a href="${escapeHtml(a.image)}" target="_blank" rel="noopener">${escapeHtml(a.image)}</a></p>
-        ${a.source && a.source.trim()
-          ? `<p class="field"><span class="field-label">Source</span> ${linkifySource(a.source)}</p>` : ""}
-        <div class="ufg-actions">
-          <button type="button" class="icon-btn alt-edit" data-i="${i}" title="Edit image & source">${EDIT_SVG}</button>
-          <button type="button" class="icon-btn alt-del" data-i="${i}" title="Delete">${TRASH_SVG}</button>
-        </div>
-      </div>
-    </article>`).join("") + '</div>';
+  container.innerHTML = '<div class="char-grid">' +
+    alts.map((a, i) => altImageCardHtml(a, i, "alt-edit", "alt-del")).join("") + '</div>';
 
   container.querySelectorAll(".alt-edit").forEach(btn =>
     btn.addEventListener("click", () => {

@@ -536,19 +536,39 @@ const USERS = `;
     saveUfgs(arr);
   }
 
-  // ---- per-series "extras": a virtual bucket of { image, source } pairs for
-  // characters already in the bot (not catalogued here). Keyed by series name;
-  // shown on every series page as a trailing placeholder card. ------------
+  // ---- per-series "extras": alt images for characters already in the bot
+  // (not catalogued here). Keyed by series name; shown via a trailing
+  // placeholder card on every series page. Each bucket is { images, characters }:
+  //   images:     loose { image, source } pairs (no character)
+  //   characters: [{ name, altImages: [{ image, source }] }]  (name-only chars)
+  // The old flat-array shape migrates to { images: <array>, characters: [] }.
   function normalizeExtra(a) {
     return (typeof a === "string")
       ? { image: normalizeImageUrl(a), source: "" }
       : { image: normalizeImageUrl(a && a.image), source: ((a && a.source) || "").trim() };
   }
+  function normalizeExtraList(arr) {
+    return (Array.isArray(arr) ? arr : []).map(normalizeExtra).filter(a => a.image);
+  }
+  function normalizeExtraChar(c) {
+    return {
+      name: (c && c.name != null ? String(c.name) : "").trim(),
+      altImages: normalizeExtraList(c && c.altImages)
+    };
+  }
+  function normalizeBucket(raw) {
+    if (Array.isArray(raw)) return { images: normalizeExtraList(raw), characters: [] };
+    const o = (raw && typeof raw === "object") ? raw : {};
+    return {
+      images: normalizeExtraList(o.images),
+      characters: (Array.isArray(o.characters) ? o.characters : []).map(normalizeExtraChar).filter(c => c.name)
+    };
+  }
   function cleanExtras(obj) {
     const out = {};
     Object.keys(obj || {}).forEach(k => {
-      const arr = Array.isArray(obj[k]) ? obj[k].map(normalizeExtra).filter(a => a.image) : [];
-      if (arr.length) out[k] = arr;
+      const b = normalizeBucket(obj[k]);
+      if (b.images.length || b.characters.length) out[k] = b;
     });
     return out;
   }
@@ -566,43 +586,121 @@ const USERS = `;
     localStorage.setItem(SERIES_EXTRAS_KEY, JSON.stringify(obj));
     syncToFile(loadDB());
   }
-  function getSeriesExtras(series) {
-    const a = loadSeriesExtras()[(series || "").trim()];
-    return Array.isArray(a) ? a : [];
-  }
-  function addSeriesExtras(series, items) {
+  function bucketIn(obj, series) {
     const k = (series || "").trim();
     if (!k) throw new Error("Series required.");
-    const obj = loadSeriesExtras();
-    const cur = Array.isArray(obj[k]) ? obj[k] : [];
-    const clean = (Array.isArray(items) ? items : [])
+    obj[k] = normalizeBucket(obj[k]);
+    return obj[k];
+  }
+  function pruneBucket(obj, series) {
+    const k = (series || "").trim();
+    const b = obj[k];
+    if (b && !b.images.length && !b.characters.length) delete obj[k];
+  }
+  function cleanItems(items) {
+    return (Array.isArray(items) ? items : [])
       .map(it => ({ image: normalizeImageUrl(it && it.image).trim(), source: ((it && it.source) || "").trim() }))
       .filter(it => it.image);
+  }
+  function pushImages(list, items) {
     let added = 0;
-    clean.forEach(it => { if (!cur.some(x => x.image === it.image)) { cur.push(it); added++; } });
+    cleanItems(items).forEach(it => { if (!list.some(x => x.image === it.image)) { list.push(it); added++; } });
     if (!added) throw new Error("No new image links to add.");
-    obj[k] = cur;
-    saveSeriesExtras(obj);
     return added;
   }
-  function updateSeriesExtra(series, i, image, source) {
-    const k = (series || "").trim();
+
+  // --- loose images (shown below the characters) ---
+  function getSeriesExtras(series) {
+    const b = loadSeriesExtras()[(series || "").trim()];
+    return (b && Array.isArray(b.images)) ? b.images : [];
+  }
+  function addSeriesExtras(series, items) {
     const obj = loadSeriesExtras();
-    const cur = Array.isArray(obj[k]) ? obj[k] : [];
-    if (!Number.isInteger(i) || i < 0 || i >= cur.length) throw new Error("Image not found.");
+    const b = bucketIn(obj, series);
+    const n = pushImages(b.images, items);
+    saveSeriesExtras(obj);
+    return n;
+  }
+  function updateSeriesExtra(series, i, image, source) {
+    const obj = loadSeriesExtras();
+    const b = bucketIn(obj, series);
+    if (!Number.isInteger(i) || i < 0 || i >= b.images.length) throw new Error("Image not found.");
     const img = normalizeImageUrl(image).trim();
     if (!img) throw new Error("Image link required.");
-    cur[i] = { image: img, source: (source || "").trim() };
-    obj[k] = cur;
+    b.images[i] = { image: img, source: (source || "").trim() };
     saveSeriesExtras(obj);
   }
   function deleteSeriesExtra(series, i) {
-    const k = (series || "").trim();
     const obj = loadSeriesExtras();
-    const cur = Array.isArray(obj[k]) ? obj[k] : [];
-    if (!Number.isInteger(i) || i < 0 || i >= cur.length) throw new Error("Image not found.");
-    cur.splice(i, 1);
-    if (cur.length) obj[k] = cur; else delete obj[k];
+    const b = bucketIn(obj, series);
+    if (!Number.isInteger(i) || i < 0 || i >= b.images.length) throw new Error("Image not found.");
+    b.images.splice(i, 1);
+    pruneBucket(obj, series);
+    saveSeriesExtras(obj);
+  }
+
+  // --- name-only characters within a series bucket ---
+  function getSeriesChars(series) {
+    const b = loadSeriesExtras()[(series || "").trim()];
+    return (b && Array.isArray(b.characters)) ? b.characters : [];
+  }
+  function addSeriesChar(series, name) {
+    const nm = (name || "").trim();
+    if (!nm) throw new Error("Name required.");
+    const obj = loadSeriesExtras();
+    const b = bucketIn(obj, series);
+    b.characters.push({ name: nm, altImages: [] });
+    saveSeriesExtras(obj);
+    return b.characters.length - 1;
+  }
+  function renameSeriesChar(series, ci, name) {
+    const nm = (name || "").trim();
+    if (!nm) throw new Error("Name required.");
+    const obj = loadSeriesExtras();
+    const b = bucketIn(obj, series);
+    if (!Number.isInteger(ci) || ci < 0 || ci >= b.characters.length) throw new Error("Character not found.");
+    b.characters[ci].name = nm;
+    saveSeriesExtras(obj);
+  }
+  function deleteSeriesChar(series, ci) {
+    const obj = loadSeriesExtras();
+    const b = bucketIn(obj, series);
+    if (!Number.isInteger(ci) || ci < 0 || ci >= b.characters.length) throw new Error("Character not found.");
+    b.characters.splice(ci, 1);
+    pruneBucket(obj, series);
+    saveSeriesExtras(obj);
+  }
+  function seriesCharAt(b, ci) {
+    if (!Number.isInteger(ci) || ci < 0 || ci >= b.characters.length) throw new Error("Character not found.");
+    return b.characters[ci];
+  }
+  function getSeriesCharAlts(series, ci) {
+    const chars = getSeriesChars(series);
+    return (chars[ci] && Array.isArray(chars[ci].altImages)) ? chars[ci].altImages : [];
+  }
+  function addSeriesCharAlts(series, ci, items) {
+    const obj = loadSeriesExtras();
+    const b = bucketIn(obj, series);
+    const n = pushImages(seriesCharAt(b, ci).altImages, items);
+    saveSeriesExtras(obj);
+    return n;
+  }
+  function updateSeriesCharAlt(series, ci, i, image, source) {
+    const obj = loadSeriesExtras();
+    const b = bucketIn(obj, series);
+    const c = seriesCharAt(b, ci);
+    if (!Number.isInteger(i) || i < 0 || i >= c.altImages.length) throw new Error("Image not found.");
+    const img = normalizeImageUrl(image).trim();
+    if (!img) throw new Error("Image link required.");
+    c.altImages[i] = { image: img, source: (source || "").trim() };
+    saveSeriesExtras(obj);
+  }
+  function deleteSeriesCharAlt(series, ci, i) {
+    const obj = loadSeriesExtras();
+    const b = bucketIn(obj, series);
+    const c = seriesCharAt(b, ci);
+    if (!Number.isInteger(i) || i < 0 || i >= c.altImages.length) throw new Error("Image not found.");
+    c.altImages.splice(i, 1);
     saveSeriesExtras(obj);
   }
   function parseSeriesExtras(text) {
@@ -767,6 +865,8 @@ const USERS = `;
     addUfgCharacters, updateUfg, setUfgFlag, setUfgSeries, deleteUfg,
     addUfgAltImages, updateUfgAltImage, deleteUfgAltImage,
     getSeriesExtras, addSeriesExtras, updateSeriesExtra, deleteSeriesExtra,
+    getSeriesChars, addSeriesChar, renameSeriesChar, deleteSeriesChar,
+    getSeriesCharAlts, addSeriesCharAlts, updateSeriesCharAlt, deleteSeriesCharAlt,
     parseSeriesExtras, importSeriesExtras,
     isSeriesDone, setSeriesDone, parseSeriesDone, importSeriesDone,
     exportText, importDataFile, isEmptyDB,

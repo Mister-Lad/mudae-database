@@ -418,6 +418,8 @@ a.icon-btn:hover { color: var(--accent); background: rgba(88, 101, 242, 0.14); }
 }
 .placeholder-banner svg { width: 46px; height: 46px; }
 .placeholder-note { color: var(--muted); font-size: 12px; }
+.ec-subhead { margin: 24px 0 12px; font-size: 14px; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .03em; }
 
 /* copy-form feedback */
 .btn.copied { background: #23a55a; border-color: #23a55a; color: #fff; }
